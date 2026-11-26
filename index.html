@@ -26,7 +26,8 @@
 
     <meta name="theme-color" content="#F6F4EF">
 
-    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -355,7 +356,8 @@
 
             <div class="contact-right reveal">
                 <div class="contact-card">
-                    <form id="contact-form" action="https://formspree.io/f/movkzvrz" method="POST">
+                    <form id="contact-form">
+                        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
                         <div class="field-group">
                             <label for="name" data-i18n="form.name">Nom complet</label>
                             <input type="text" id="name" name="name" placeholder="Votre nom et prénom" data-i18n-ph="form.namePh" required>

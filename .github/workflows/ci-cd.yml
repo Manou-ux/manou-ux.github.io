@@ -117,9 +117,8 @@ jobs:
           required_files=(
             "index.html"
             "CV_Rajosvah_Manohisoa_ATS.pdf"
-            "cv.pdf"
-            "cv.jpg"
             "favicon.png"
+            "favicon.svg"
             "og-image.png"
             "robots.txt"
             "sitemap.xml"
@@ -140,7 +139,7 @@ jobs:
           done
 
           # Références locales statiques (index.html)
-          grep -oE '(src|href)="(assets/[^"]+|favicon\.png|og-image\.png|CV_Rajosvah_Manohisoa_ATS\.pdf|cv\.(pdf|jpg))"' index.html \
+          grep -oE '(src|href)="(assets/[^"]+|favicon\.(png|svg)|og-image\.png|CV_Rajosvah_Manohisoa_ATS\.pdf)"' index.html \
             | sed -E 's/.*="([^"]+)"/\1/' \
             | sort -u > /tmp/refs_index.txt
 
@@ -257,7 +256,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r assets _site/
-          cp index.html CV_Rajosvah_Manohisoa_ATS.pdf cv.pdf cv.jpg favicon.png og-image.png robots.txt sitemap.xml _site/
+          cp index.html CV_Rajosvah_Manohisoa_ATS.pdf favicon.png favicon.svg og-image.png robots.txt sitemap.xml _site/
           echo "Staged files:"
           find _site -type f | sort
           du -sh _site
