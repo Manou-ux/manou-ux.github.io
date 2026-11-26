@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const target = match ? parseInt(match[1], 10) : 0;
                 if (!match || target < 2) return;
 
-                const suffix = rawText.replace(match[1], '').slice(1) === '' ? '' : rawText.slice(match[1].length);
+                const suffix = rawText.slice(match[1].length);
                 const zeroPadded = match[1].startsWith('0');
 
                 let start = 0;

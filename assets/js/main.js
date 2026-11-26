@@ -5,18 +5,21 @@
 'use strict';
 
 const alertKeyByProject = {
-    '02': 'alert.private',
-    '03': 'alert.unavailable'
+    '06': 'alert.unavailable',
+    '07': 'alert.unavailable'
 };
 
 function buildProjectCard(p) {
-    const galleryBtn = `<a href="#"
+    const hasGallery = Array.isArray(p.gallery) && p.gallery.length > 0;
+    const links = [];
+    if (hasGallery) {
+        links.push(`<a href="#"
         class="btn btn-primary js-open-gallery-modal"
         data-gallery="${p.gallery.join(', ')}"
         data-gallery-alt="${p.galleryAlt}"
-        aria-haspopup="dialog"><i class="fas fa-external-link-alt" aria-hidden="true"></i> <span data-i18n="btn.view">${t('btn.view')}</span></a>`;
+        aria-haspopup="dialog"><i class="fas fa-external-link-alt" aria-hidden="true"></i> <span data-i18n="btn.view">${t('btn.view')}</span></a>`);
+    }
 
-    const links = [galleryBtn];
     p.links.forEach(l => {
         if (l.type === 'github') {
             links.push(`<a href="${l.url}" class="btn btn-ghost" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> <span data-i18n="btn.source">${t('btn.source')}</span></a>`);
@@ -30,11 +33,19 @@ function buildProjectCard(p) {
         }
     });
 
+    const media = p.image
+        ? `<figure class="proj-media${p.isLogo ? ' proj-media--logo' : ''}">
+                <img src="${p.image}" alt="${p.alt}"${p.imageDark ? ' class="logo-light"' : ''} loading="lazy" decoding="async">
+                ${p.imageDark ? `<img src="${p.imageDark}" alt="${p.alt}" class="logo-dark" loading="lazy" decoding="async">` : ''}
+            </figure>`
+        : `<div class="proj-media proj-media--placeholder" aria-hidden="true">
+                <i class="${p.icon || 'fas fa-code'}"></i>
+                <span>${p.badge || p.type}</span>
+            </div>`;
+
     return `
         <article class="proj-card reveal">
-            <figure class="proj-media">
-                <img src="${p.image}" alt="${p.alt}" loading="lazy" decoding="async">
-            </figure>
+            ${media}
             <div class="proj-info">
                 <div class="proj-meta">
                     <h3 class="proj-title" data-i18n="proj.${p.num}.title">${p.title}</h3>
@@ -62,6 +73,473 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ── Render projects from data ── */
     renderProjects();
 
+    /* ── Render skills marquee ── */
+    const SKILL_GROUPS = [
+        { titleKey: 'skills.g1', titleFallback: 'Langages', icon: 'code', items: [
+            { n: 'Java', d: 'java/java-original' },
+            { n: 'C#', d: 'csharp/csharp-original' },
+            { n: 'JavaScript', d: 'javascript/javascript-original' },
+            { n: 'TypeScript', d: 'typescript/typescript-original' },
+            { n: 'PHP', d: 'php/php-original' },
+            { n: 'Python', d: 'python/python-original' },
+            { n: 'Dart', d: 'dart/dart-original' },
+            { n: 'SQL', s: 'db' }
+        ]},
+        { titleKey: 'skills.g2', titleFallback: 'Frameworks et bibliothèques', icon: 'layers', items: [
+            { n: 'Spring Boot', d: 'spring/spring-original' },
+            { n: 'Quarkus', si: 'quarkus/4695EB', fb: 'layers' },
+            { n: 'ASP.NET Core / MVC', d: 'dotnetcore/dotnetcore-original' },
+            { n: 'Node.js', d: 'nodejs/nodejs-original' },
+            { n: 'Next.js', d: 'nextjs/nextjs-original', inv: true },
+            { n: 'Express', d: 'express/express-original', inv: true },
+            { n: 'React', d: 'react/react-original' },
+            { n: 'Angular', d: 'angular/angular-original' },
+            { n: 'Laravel', d: 'laravel/laravel-original' },
+            { n: 'Blade', d: 'laravel/laravel-original', fb: 'code' },
+            { n: 'Flask', d: 'flask/flask-original', inv: true },
+            { n: 'Flutter', d: 'flutter/flutter-original' },
+            { n: 'Tailwind CSS', d: 'tailwindcss/tailwindcss-original' }
+        ]},
+        { titleKey: 'skills.g3', titleFallback: 'Bases de données et sécurité', icon: 'db', items: [
+            { n: 'PostgreSQL', d: 'postgresql/postgresql-original' },
+            { n: 'MySQL', d: 'mysql/mysql-original' },
+            { n: 'Hive', si: 'apachehive/FDEE21', fb: 'db' },
+            { n: 'Keycloak', si: 'keycloak/4D4D4D', inv: true, fb: 'key' },
+            { n: 'SSO', s: 'key' },
+            { n: 'IAM', s: 'shield' }
+        ]},
+        { titleKey: 'skills.g4', titleFallback: 'Outils et méthodes', icon: 'tools', items: [
+            { n: 'Git', d: 'git/git-original' },
+            { n: 'GitLab', d: 'gitlab/gitlab-original' },
+            { n: 'GitHub', d: 'github/github-original', inv: true },
+            { n: 'Docker', d: 'docker/docker-original' },
+            { n: 'API REST', s: 'rest' },
+            { n: 'Swagger', si: 'swagger/85EA2D', fb: 'rest' },
+            { n: 'Agile Scrum', s: 'loop' },
+            { n: 'UML', s: 'uml' },
+            { n: 'MERISE II', s: 'table' },
+            { n: 'IIS', s: 'server' },
+            { n: 'Figma', d: 'figma/figma-original' }
+        ]},
+        { titleKey: 'skills.g5', titleFallback: 'Systèmes, matériel et réseau', icon: 'network', items: [
+            { key: 'skills.item.maint', n: 'Maintenance et assemblage des composants', s: 'tools' },
+            { key: 'skills.item.diag', n: 'Diagnostic', s: 'pulse' },
+            { key: 'skills.item.perf', n: 'Optimisation des performances', s: 'gauge' },
+            { key: 'skills.item.netadmin', n: 'Administration réseau', s: 'network' },
+            { n: 'TCP/UDP', s: 'swap' }
+        ]}
+    ];
+
+    const DEVICON_CDN = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/';
+    const SIMPLE_CDN = 'https://cdn.simpleicons.org/';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function createSkillSvg(id, cls) {
+        const s = document.createElementNS(SVG_NS, 'svg');
+        if (cls) s.setAttribute('class', cls);
+        s.setAttribute('aria-hidden', 'true');
+        const u = document.createElementNS(SVG_NS, 'use');
+        u.setAttribute('href', '#i-' + id);
+        s.appendChild(u);
+        return s;
+    }
+
+    function createSkillChip(it) {
+        const li = document.createElement('li');
+        const label = it.key ? t(it.key) : it.n;
+        let el;
+        if (it.d || it.si) {
+            el = new Image();
+            el.className = 'skills-logo' + (it.inv ? ' inv' : '');
+            el.alt = '';
+            el.loading = 'eager';
+            el.width = 36;
+            el.height = 36;
+            el.src = it.d ? DEVICON_CDN + it.d + '.svg' : SIMPLE_CDN + it.si;
+            el.onerror = () => {
+                el.replaceWith(createSkillSvg(it.fb || 'code', 'skills-ico'));
+            };
+        } else {
+            el = createSkillSvg(it.s, 'skills-ico');
+        }
+        const span = document.createElement('span');
+        span.textContent = label;
+        li.append(el, span);
+        return li;
+    }
+
+    const totalGroups = SKILL_GROUPS.length;
+    let activeSlideIdx = totalGroups;
+    let currentTrackX = 0;
+    let isSkillsPaused = false;
+    let isSkillsInView = false;
+    let skillsTimer = null;
+    let snapTimer = null;
+    let suppressSkillsClick = false;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function getCurrentGroupIdx() {
+        return ((activeSlideIdx % totalGroups) + totalGroups) % totalGroups;
+    }
+
+    function restartDotProgress() {
+        const dots = document.getElementById('skillsDots');
+        if (!dots) return;
+        const activeFill = dots.querySelector('.skills-dot.is-active .skills-dot-fill');
+        if (!activeFill) return;
+        activeFill.style.animation = 'none';
+        void activeFill.offsetWidth;
+        activeFill.style.animation = '';
+    }
+
+    function updateSkillsUI() {
+        const track = document.getElementById('skillsTrack');
+        const dots = document.getElementById('skillsDots');
+        const currentGroupIdx = getCurrentGroupIdx();
+
+        if (track) {
+            Array.from(track.children).forEach((el, i) => {
+                const isActive = i === activeSlideIdx;
+                el.classList.toggle('is-active', isActive);
+                el.classList.toggle('is-paused', isActive && isSkillsPaused);
+                el.setAttribute('aria-pressed', String(isActive && isSkillsPaused));
+            });
+        }
+        if (dots) {
+            dots.classList.toggle('is-idle', !isSkillsInView || document.hidden || isSkillsPaused || prefersReducedMotion);
+            Array.from(dots.children).forEach((dot, i) => {
+                const active = i === currentGroupIdx;
+                dot.classList.toggle('is-active', active);
+                dot.classList.toggle('is-paused', active && isSkillsPaused);
+                dot.setAttribute('aria-selected', String(active));
+            });
+        }
+    }
+
+    function positionSkillsTrack(animate) {
+        const marquee = document.getElementById('skillsMarquee');
+        const track = document.getElementById('skillsTrack');
+        if (!marquee || !track || !track.children.length || prefersReducedMotion) return;
+        const activeEl = track.children[activeSlideIdx];
+        if (!activeEl) return;
+
+        const targetX = (marquee.clientWidth / 2) - (activeEl.offsetLeft + activeEl.offsetWidth / 2);
+        currentTrackX = targetX;
+        track.style.transition = animate ? 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        track.style.transform = `translateX(${targetX}px)`;
+        updateSkillsUI();
+    }
+
+    function normalizeSlideIndex() {
+        if (activeSlideIdx >= totalGroups * 2 || activeSlideIdx < totalGroups) {
+            activeSlideIdx = totalGroups + getCurrentGroupIdx();
+            positionSkillsTrack(false);
+            const track = document.getElementById('skillsTrack');
+            if (track) void track.offsetWidth;
+        }
+    }
+
+    function goToSlide(nextIdx, animate = true) {
+        clearTimeout(snapTimer);
+        activeSlideIdx = nextIdx;
+        positionSkillsTrack(animate);
+        if (animate && (activeSlideIdx >= totalGroups * 2 || activeSlideIdx < totalGroups)) {
+            snapTimer = setTimeout(normalizeSlideIndex, 780);
+        }
+    }
+
+    function stopSkillsAuto() {
+        if (skillsTimer) {
+            clearInterval(skillsTimer);
+            skillsTimer = null;
+        }
+        updateSkillsUI();
+    }
+
+    function startSkillsAuto() {
+        stopSkillsAuto();
+        if (isSkillsPaused || !isSkillsInView || document.hidden || prefersReducedMotion) return;
+        restartDotProgress();
+        skillsTimer = setInterval(() => {
+            goToSlide(activeSlideIdx + 1, true);
+            restartDotProgress();
+        }, 3600);
+    }
+
+    function renderSkillsMarquee() {
+        const track = document.getElementById('skillsTrack');
+        const dots = document.getElementById('skillsDots');
+        if (!track) return;
+
+        track.innerHTML = '';
+        if (dots) dots.innerHTML = '';
+
+        const sets = prefersReducedMotion ? SKILL_GROUPS : SKILL_GROUPS.concat(SKILL_GROUPS, SKILL_GROUPS);
+        sets.forEach((g, idx) => {
+            const sec = document.createElement('section');
+            sec.className = 'skills-group';
+            sec.tabIndex = (idx >= totalGroups && idx < totalGroups * 2) || prefersReducedMotion ? 0 : -1;
+            sec.setAttribute('role', 'button');
+            sec.dataset.slideIndex = String(idx);
+            if (!prefersReducedMotion && (idx < totalGroups || idx >= totalGroups * 2)) {
+                sec.setAttribute('aria-hidden', 'true');
+            }
+            const title = t(g.titleKey) !== g.titleKey ? t(g.titleKey) : g.titleFallback;
+            sec.setAttribute('aria-label', title);
+
+            const center = document.createElement('div');
+            center.className = 'skills-group-center';
+            const h = document.createElement('h3');
+            h.textContent = title;
+            center.append(createSkillSvg(g.icon, ''), h);
+
+            const ul = document.createElement('ul');
+            ul.className = 'skills-chips';
+            g.items.forEach(it => ul.appendChild(createSkillChip(it)));
+
+            sec.append(center, ul);
+            track.appendChild(sec);
+        });
+
+        if (dots) {
+            SKILL_GROUPS.forEach((g, i) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'skills-dot';
+                dot.dataset.groupIndex = String(i);
+                const title = t(g.titleKey) !== g.titleKey ? t(g.titleKey) : g.titleFallback;
+                dot.setAttribute('aria-label', title);
+                dot.setAttribute('role', 'tab');
+                const fill = document.createElement('span');
+                fill.className = 'skills-dot-fill';
+                fill.setAttribute('aria-hidden', 'true');
+                dot.appendChild(fill);
+                dots.appendChild(dot);
+            });
+        }
+
+        if (prefersReducedMotion) {
+            activeSlideIdx = 0;
+            track.style.transform = '';
+            updateSkillsUI();
+        } else {
+            positionSkillsTrack(false);
+        }
+    }
+
+    renderSkillsMarquee();
+
+    const skillsTrackEl = document.getElementById('skillsTrack');
+    const skillsMarqueeEl = document.getElementById('skillsMarquee');
+    if (skillsTrackEl) {
+        skillsTrackEl.addEventListener('click', e => {
+            if (suppressSkillsClick) {
+                suppressSkillsClick = false;
+                return;
+            }
+            const groupEl = e.target.closest('.skills-group');
+            if (!groupEl) return;
+            const clickedIdx = Number(groupEl.dataset.slideIndex);
+            const clickedGroup = ((clickedIdx % totalGroups) + totalGroups) % totalGroups;
+            const currentGroup = getCurrentGroupIdx();
+
+            if (isSkillsPaused && clickedGroup === currentGroup) {
+                isSkillsPaused = false;
+                updateSkillsUI();
+                startSkillsAuto();
+            } else {
+                isSkillsPaused = true;
+                stopSkillsAuto();
+                if (prefersReducedMotion) {
+                    activeSlideIdx = clickedGroup;
+                    updateSkillsUI();
+                } else {
+                    goToSlide(clickedIdx, true);
+                }
+            }
+        });
+
+        skillsTrackEl.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const groupEl = e.target.closest('.skills-group');
+                if (groupEl) {
+                    e.preventDefault();
+                    groupEl.click();
+                }
+            } else if (e.key === 'ArrowRight' && !prefersReducedMotion) {
+                e.preventDefault();
+                goToSlide(activeSlideIdx + 1, true);
+                if (!isSkillsPaused) startSkillsAuto();
+            } else if (e.key === 'ArrowLeft' && !prefersReducedMotion) {
+                e.preventDefault();
+                goToSlide(activeSlideIdx - 1, true);
+                if (!isSkillsPaused) startSkillsAuto();
+            }
+        });
+
+        skillsTrackEl.addEventListener('transitionend', e => {
+            if (e.target === skillsTrackEl && e.propertyName === 'transform') {
+                normalizeSlideIndex();
+            }
+        });
+    }
+
+    if (skillsMarqueeEl && skillsTrackEl && !prefersReducedMotion) {
+        let pointerActive = false;
+        let isDragging = false;
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dragBaseX = 0;
+        let lastDx = 0;
+
+        const getCurrentTransformX = () => {
+            try {
+                const tr = getComputedStyle(skillsTrackEl).transform;
+                if (tr && tr !== 'none') return new DOMMatrix(tr).m41;
+            } catch { /* fallback */ }
+            return currentTrackX;
+        };
+
+        const findClosestSlideIdx = (x) => {
+            const centerOffset = skillsMarqueeEl.clientWidth / 2;
+            let bestIdx = activeSlideIdx;
+            let bestDist = Infinity;
+            Array.from(skillsTrackEl.children).forEach((el, i) => {
+                const elCenter = x + el.offsetLeft + el.offsetWidth / 2;
+                const dist = Math.abs(elCenter - centerOffset);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = i;
+                }
+            });
+            return bestIdx;
+        };
+
+        skillsMarqueeEl.addEventListener('pointerdown', e => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            pointerActive = true;
+            isDragging = false;
+            pointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            lastDx = 0;
+            clearTimeout(snapTimer);
+            dragBaseX = getCurrentTransformX();
+        });
+
+        skillsMarqueeEl.addEventListener('pointermove', e => {
+            if (!pointerActive || e.pointerId !== pointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+
+            if (!isDragging) {
+                if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+                    isDragging = true;
+                    stopSkillsAuto();
+                    skillsMarqueeEl.classList.add('is-dragging');
+                    try { skillsMarqueeEl.setPointerCapture(pointerId); } catch { /* ignore */ }
+                    skillsTrackEl.style.transition = 'none';
+                } else if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+                    pointerActive = false;
+                    return;
+                } else {
+                    return;
+                }
+            }
+
+            lastDx = dx;
+            currentTrackX = dragBaseX + dx;
+            skillsTrackEl.style.transform = `translateX(${currentTrackX}px)`;
+        });
+
+        const finishDrag = (e) => {
+            if (!pointerActive || e.pointerId !== pointerId) return;
+            pointerActive = false;
+            if (!isDragging) return;
+            isDragging = false;
+            skillsMarqueeEl.classList.remove('is-dragging');
+            try { skillsMarqueeEl.releasePointerCapture(pointerId); } catch { /* ignore */ }
+
+            suppressSkillsClick = true;
+            setTimeout(() => { suppressSkillsClick = false; }, 60);
+
+            let targetIdx = findClosestSlideIdx(currentTrackX);
+            if (targetIdx === activeSlideIdx && Math.abs(lastDx) > 45) {
+                targetIdx = activeSlideIdx + (lastDx < 0 ? 1 : -1);
+            }
+            targetIdx = Math.max(0, Math.min(skillsTrackEl.children.length - 1, targetIdx));
+            goToSlide(targetIdx, true);
+            if (!isSkillsPaused) startSkillsAuto();
+        };
+
+        skillsMarqueeEl.addEventListener('pointerup', finishDrag);
+        skillsMarqueeEl.addEventListener('pointercancel', finishDrag);
+
+        let wheelLocked = false;
+        skillsMarqueeEl.addEventListener('wheel', e => {
+            const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+            if (Math.abs(horiz) < 12) return;
+            e.preventDefault();
+            if (wheelLocked) return;
+            wheelLocked = true;
+            setTimeout(() => { wheelLocked = false; }, 450);
+
+            const step = horiz > 0 ? 1 : -1;
+            goToSlide(activeSlideIdx + step, true);
+            if (!isSkillsPaused) startSkillsAuto();
+        }, { passive: false });
+    }
+
+    const skillsDotsEl = document.getElementById('skillsDots');
+    if (skillsDotsEl) {
+        skillsDotsEl.addEventListener('click', e => {
+            const dot = e.target.closest('.skills-dot');
+            if (!dot) return;
+            const targetGroup = Number(dot.dataset.groupIndex);
+            if (isSkillsPaused && targetGroup === getCurrentGroupIdx()) {
+                isSkillsPaused = false;
+                updateSkillsUI();
+                startSkillsAuto();
+            } else {
+                isSkillsPaused = true;
+                stopSkillsAuto();
+                if (prefersReducedMotion) {
+                    activeSlideIdx = targetGroup;
+                    updateSkillsUI();
+                } else {
+                    goToSlide(totalGroups + targetGroup, true);
+                }
+            }
+        });
+    }
+
+    const skillsSectionEl = document.getElementById('skills');
+    if (skillsSectionEl && 'IntersectionObserver' in window) {
+        const skillsVisObserver = new IntersectionObserver(entries => {
+            isSkillsInView = entries[0].isIntersecting;
+            if (isSkillsInView) startSkillsAuto();
+            else stopSkillsAuto();
+        }, { threshold: 0.2 });
+        skillsVisObserver.observe(skillsSectionEl);
+    } else {
+        isSkillsInView = true;
+        startSkillsAuto();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopSkillsAuto();
+        else startSkillsAuto();
+    });
+
+    let skillsResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(skillsResizeTimer);
+        skillsResizeTimer = setTimeout(() => {
+            positionSkillsTrack(false);
+        }, 120);
+    });
+
     document.addEventListener('click', e => {
         const alertLink = e.target.closest('.js-alert-link');
         if (alertLink) {
@@ -69,19 +547,6 @@ document.addEventListener('DOMContentLoaded', () => {
             alert(t(alertLink.dataset.alertKey || 'alert.unavailable'));
         }
     });
-
-    /* ── Page Loader ── */
-    const loader = document.getElementById('pageLoader');
-    if (loader) {
-        document.body.style.overflow = 'hidden';
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                loader.classList.add('hidden');
-                document.body.style.overflow = '';
-                triggerReveal();
-            }, 1800);
-        });
-    }
 
     /* ── Navigation: scroll + mobile ── */
     const nav = document.getElementById('mainNav');
@@ -95,21 +560,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
+    const closeMobileMenu = () => {
+        if (burger) {
+            burger.classList.remove('open');
+            burger.setAttribute('aria-expanded', 'false');
+        }
+        if (navMenu) navMenu.classList.remove('open');
+        if (nav) nav.classList.remove('menu-open');
+        document.body.style.overflow = '';
+    };
+
     if (burger && navMenu) {
         burger.addEventListener('click', () => {
             const isOpen = burger.classList.toggle('open');
-            navMenu.classList.toggle('open');
+            navMenu.classList.toggle('open', isOpen);
+            if (nav) nav.classList.toggle('menu-open', isOpen);
             burger.setAttribute('aria-expanded', String(isOpen));
-            document.body.style.overflow = navMenu.classList.contains('open') ? 'hidden' : '';
+            document.body.style.overflow = isOpen ? 'hidden' : '';
         });
 
         navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                burger.classList.remove('open');
-                burger.setAttribute('aria-expanded', 'false');
-                navMenu.classList.remove('open');
-                document.body.style.overflow = '';
-            });
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+                closeMobileMenu();
+            }
         });
     }
 
@@ -126,12 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 window.location.hash = href;
             }
-            if (burger) {
-                burger.classList.remove('open');
-                burger.setAttribute('aria-expanded', 'false');
-            }
-            if (navMenu) navMenu.classList.remove('open');
-            document.body.style.overflow = '';
+            closeMobileMenu();
         });
     });
 
@@ -171,57 +643,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     triggerReveal();
-
-    /* ── Skills Tabs ── */
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.skills-panel');
-    const skillsTabs = document.querySelector('.skills-tabs');
-
-    function centerActiveTab(btn) {
-        if (!skillsTabs || !btn || typeof skillsTabs.scrollBy !== 'function') return;
-        const containerRect = skillsTabs.getBoundingClientRect();
-        const btnRect = btn.getBoundingClientRect();
-        const delta = (btnRect.left + btnRect.width / 2) - (containerRect.left + containerRect.width / 2);
-        skillsTabs.scrollBy({ left: delta, behavior: 'smooth' });
-    }
-
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-            tabBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            centerActiveTab(btn);
-
-            panels.forEach(panel => {
-                panel.classList.remove('active');
-                if (panel.dataset.panel === target) {
-                    panel.classList.add('active');
-                    setTimeout(() => animateBars(panel), 50);
-                }
-            });
-        });
-    });
-
-    function animateBars(panel) {
-        panel.querySelectorAll('.sk-fill').forEach(bar => {
-            bar.style.width = (bar.dataset.w || 0) + '%';
-        });
-    }
-
-    const initialActiveTab = document.querySelector('.tab-btn.active');
-    if (initialActiveTab) centerActiveTab(initialActiveTab);
-
-    const skillsSection = document.getElementById('skills');
-    if (skillsSection && hasIO) {
-        const skillsObserver = new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting) {
-                const activePanel = document.querySelector('.skills-panel.active');
-                if (activePanel) animateBars(activePanel);
-                skillsObserver.disconnect();
-            }
-        }, { threshold: 0.3 });
-        skillsObserver.observe(skillsSection);
-    }
 
     /* ── Contact Form ── */
     const form = document.getElementById('contact-form');
@@ -296,8 +717,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isExpanded) {
                 hiddenContainer.classList.add('open');
                 hiddenContainer.querySelectorAll('.proj-card').forEach((item, index) => {
-                    item.style.transitionDelay = `${index * 100}ms`;
+                    item.style.transitionDelay = `${index * 60}ms`;
                     item.classList.add('visible');
+                    setTimeout(() => { item.style.transitionDelay = ''; }, 500 + index * 60);
                 });
             } else {
                 hiddenContainer.classList.remove('open');
@@ -313,6 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.onLanguageChanged = () => {
+        renderSkillsMarquee();
         if (hiddenContainer && hiddenContainer.classList.contains('open')) {
             const label = toggleBtn ? toggleBtn.querySelector('span') : null;
             if (label) label.textContent = t('projects.less');
@@ -350,11 +773,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeSettings();
                 return;
             }
-            if (burger && navMenu.classList.contains('open')) {
-                burger.classList.remove('open');
-                burger.setAttribute('aria-expanded', 'false');
-                navMenu.classList.remove('open');
-                document.body.style.overflow = '';
+            if (burger && navMenu && navMenu.classList.contains('open')) {
+                closeMobileMenu();
             }
             settingsModal.classList.add('open');
             settingsModal.setAttribute('aria-hidden', 'false');

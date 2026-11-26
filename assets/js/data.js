@@ -6,37 +6,61 @@
 const PROJECTS = [
     {
         num: '01',
-        title: 'DiabetesTrack',
-        type: 'App Mobile',
-        desc: 'Suivi du diabète : glycémie, médicaments et alimentation.',
-        tags: ['Flutter', 'Dart'],
-        image: 'assets/images/app_icon.webp',
-        alt: 'DiabetesTrack',
-        galleryAlt: 'Captures d\u2019ecran DiabetesTrack',
-        gallery: [
-            'assets/images/diabetesTrack/img1.webp',
-            'assets/images/diabetesTrack/img2.webp',
-            'assets/images/diabetesTrack/img3.webp',
-            'assets/images/diabetesTrack/img4.webp',
-            'assets/images/diabetesTrack/img5.webp',
-            'assets/images/diabetesTrack/img5-1.webp',
-            'assets/images/diabetesTrack/img6.webp',
-            'assets/images/diabetesTrack/img7.webp',
-            'assets/images/diabetesTrack/img8.webp',
-            'assets/images/diabetesTrack/img9.webp'
-        ],
+        title: 'ERP — Gestion de contrats Relia',
+        type: 'Back-end & API',
+        desc: 'Développement du back-end et conception d\u2019API REST sécurisées (JWT / Keycloak), migrations Flyway, notifications WebSocket et documentation OpenAPI/Swagger pour la gestion contractuelle de l\u2019ERP Relia.',
+        tags: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Keycloak', 'Swagger / OpenAPI', 'Flyway', 'Docker'],
+        image: 'assets/images/logo-relia-contrat.png',
+        imageDark: 'assets/images/logo-relia-contrat-dark.png',
+        alt: 'Logo Relia Contrat',
+        isLogo: true,
+        gallery: [],
         links: [
-            { type: 'github', label: 'Code Source', url: 'https://github.com/Manou-ux/DiabetesTrack.git' }
+            { type: 'private', label: 'Code Source' }
         ],
         featured: true
     },
 
     {
         num: '02',
+        title: 'MGO — Plateforme Transport',
+        type: 'App Web',
+        desc: 'Conception et développement en équipe d\u2019une plateforme web pour des agences de transport chez Relia Consulting (API REST Quarkus, ORM Panache, migrations Flyway, stockage MinIO et front-end Angular 17).',
+        tags: ['Angular 17', 'TypeScript', 'Java 21', 'Quarkus', 'PostgreSQL', 'Keycloak', 'MinIO', 'Tailwind CSS'],
+        image: 'assets/images/logo-mgo.png',
+        imageDark: 'assets/images/logo-mgo-dark.png',
+        alt: 'Logo MGO',
+        isLogo: true,
+        gallery: [],
+        links: [
+            { type: 'private', label: 'Code Source' }
+        ],
+        featured: true
+    },
+
+    {
+        num: '03',
+        title: 'ERP — Relia CRM',
+        type: 'ERP / CRM',
+        desc: 'Développement d\u2019un ERP de gestion de la relation client et de suivi commercial chez Relia Consulting : authentification SSO Keycloak, notifications WebSocket, exports PDF/Excel et conteneurisation Docker.',
+        tags: ['Java 21', 'Spring Boot', 'Thymeleaf', 'PostgreSQL', 'Keycloak', 'WebSocket', 'Docker'],
+        image: 'assets/images/logo-relia-crm.png',
+        imageDark: 'assets/images/logo-relia-crm-dark.png',
+        alt: 'Logo Relia CRM',
+        isLogo: true,
+        gallery: [],
+        links: [
+            { type: 'private', label: 'Code Source' }
+        ],
+        featured: true
+    },
+
+    {
+        num: '04',
         title: 'Suivi des Dossiers du Ministère',
         type: 'App Web',
         desc: 'Application web développée pour le Ministère de l\u2019Agriculture et de l\u2019Élevage (MINAE) — Anosy, Antananarivo. Centralise le suivi des dossiers, déployée sur serveur IIS.',
-        tags: ['Laravel', 'Tailwind CSS', 'Blade', 'JavaScript', 'PostgreSQL'],
+        tags: ['Laravel', 'PHP', 'Blade', 'Tailwind CSS', 'PostgreSQL', 'IIS'],
         image: 'assets/images/MINAE.webp',
         alt: 'Application MINAE',
         galleryAlt: 'Captures d\u2019ecran MINAE',
@@ -59,15 +83,59 @@ const PROJECTS = [
         links: [
             { type: 'private', label: 'Code Source', msg: 'Code source privé (projet client).' }
         ],
-        featured: true
+        featured: false
     },
 
     {
-        num: '03',
+        num: '05',
+        title: 'DiabetesTrack',
+        type: 'App Mobile',
+        desc: 'Suivi du diabète : glycémie, médicaments, alimentation et visualisation graphique des données.',
+        tags: ['Flutter', 'Dart', 'Hive (NoSQL)'],
+        image: 'assets/images/app_icon.webp',
+        alt: 'DiabetesTrack',
+        galleryAlt: 'Captures d\u2019ecran DiabetesTrack',
+        gallery: [
+            'assets/images/diabetesTrack/img1.webp',
+            'assets/images/diabetesTrack/img2.webp',
+            'assets/images/diabetesTrack/img3.webp',
+            'assets/images/diabetesTrack/img4.webp',
+            'assets/images/diabetesTrack/img5.webp',
+            'assets/images/diabetesTrack/img5-1.webp',
+            'assets/images/diabetesTrack/img6.webp',
+            'assets/images/diabetesTrack/img7.webp',
+            'assets/images/diabetesTrack/img8.webp',
+            'assets/images/diabetesTrack/img9.webp'
+        ],
+        links: [
+            { type: 'github', label: 'Code Source', url: 'https://github.com/Manou-ux/DiabetesTrack.git' }
+        ],
+        featured: false
+    },
+
+    {
+        num: '06',
+        title: 'Gestion Scolaire EMIT',
+        type: 'App Web',
+        desc: 'Application académique de gestion des salles et des emplois du temps de l\u2019EMIT.',
+        tags: ['C#', 'ASP.NET Core MVC'],
+        image: 'assets/images/logo-emit.png',
+        imageDark: 'assets/images/logo-emit-dark.png',
+        alt: 'Logo EMIT',
+        isLogo: true,
+        gallery: [],
+        links: [
+            { type: 'alert', label: 'Code Source' }
+        ],
+        featured: false
+    },
+
+    {
+        num: '07',
         title: 'FlowlessTech',
         type: 'E-commerce',
-        desc: 'Site e-commerce moderne dédié à la vente de PC gamer et matériel informatique. Gestion complète des produits, panier, commandes et paiements. Design responsive et optimisé.',
-        tags: ['WordPress', 'WooCommerce', 'JavaScript', 'MySQL'],
+        desc: 'Site e-commerce moderne dédié à la vente de PC gamer et matériel informatique. Gestion complète des produits, panier, commandes et paiements (variante Java Spring Boot).',
+        tags: ['WordPress', 'WooCommerce', 'MySQL', 'Spring Boot'],
         image: 'assets/images/flowlesstech.webp',
         alt: 'FlowlessTech',
         galleryAlt: 'Captures d\u2019ecran FlowlessTech',
@@ -85,11 +153,11 @@ const PROJECTS = [
         links: [
             { type: 'alert', label: 'Code Source', msg: 'Le code source est actuellement indisponible.' }
         ],
-        featured: true
+        featured: false
     },
 
     {
-        num: '04',
+        num: '08',
         title: 'SONATRA+ (C#)',
         type: 'Desktop C#',
         desc: 'Version desktop du projet SONATRA+ développée en C# avec interface Windows Forms et base de données SQL Server.',
@@ -114,7 +182,7 @@ const PROJECTS = [
     },
 
     {
-        num: '05',
+        num: '09',
         title: 'Gestion Hospitalière',
         type: 'Desktop Java',
         desc: 'Application desktop de gestion hospitalière — patients, données médicales, prescriptions et fiches médicales. Développée en Java avec NetBeans.',
@@ -142,40 +210,11 @@ const PROJECTS = [
     },
 
     {
-        num: '06',
-        title: 'SONATRA+',
-        type: 'App Web',
-        desc: 'Application de gestion complète pour coopérative de taxi-brousse. Gestion des trajets, chauffeurs, véhicules, réservations et facturation.',
-        tags: ['Node.js', 'Express.js', 'MySQL'],
-        image: 'assets/images/sonatraJS.webp',
-        alt: 'SONATRA+',
-        galleryAlt: 'Captures d\u2019ecran SONATRA+',
-        gallery: [
-            'assets/images/sonatraJS/admin-dash.webp',
-            'assets/images/sonatraJS/client-inscription.webp',
-            'assets/images/sonatraJS/client-login.webp',
-            'assets/images/sonatraJS/client1.webp',
-            'assets/images/sonatraJS/facture.webp',
-            'assets/images/sonatraJS/infos.webp',
-            'assets/images/sonatraJS/liste-trajet.webp',
-            'assets/images/sonatraJS/meteo.webp',
-            'assets/images/sonatraJS/reservation.webp',
-            'assets/images/sonatraJS/stat1.webp',
-            'assets/images/sonatraJS/stat2.webp',
-            'assets/images/sonatraJS/stat3.webp'
-        ],
-        links: [
-            { type: 'github', label: 'Code Source', url: 'https://github.com/Manou-ux/sonatra-node-js-.git' }
-        ],
-        featured: false
-    },
-
-    {
-        num: '07',
+        num: '10',
         title: 'Excellente maîtrise du hardware',
         type: 'Matériel',
-        desc: 'Connaissances élevées en matériels informatiques. Assemblage complet d\u2019unités centrales, diagnostic matériel, maintenance préventive et corrective, conseils d\u2019achat et d\u2019optimisation de systèmes.',
-        tags: ['Assemblage', 'Diagnostic', 'Maintenance', 'Optimisation'],
+        desc: 'Assemblage complet de PC, diagnostic matériel, maintenance préventive/corrective et optimisation des performances (overclocking / undervolting).',
+        tags: ['Assemblage', 'Diagnostic', 'Overclocking', 'Undervolting'],
         image: 'assets/images/autres/pc1.webp',
         alt: 'Assemblage et diagnostic matériel',
         galleryAlt: 'Photos matériel informatique',
@@ -198,7 +237,7 @@ const SITE = {
     role: 'Développeur & Technicien Informatique',
     email: 'rajosvahmanou@gmail.com',
     phone: '+261388338001',
-    city: 'Antananarivo, Madagascar & Remote',
+    city: 'Ilanivato, Antananarivo · Madagascar & Remote',
     url: 'https://rajosvah-Portfolio.vercel.app',
     github: 'https://github.com/Manou-ux',
     linkedin: 'https://linkedin.com/in/manou-rajosvah-ba5448390'
