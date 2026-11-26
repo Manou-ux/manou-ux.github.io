@@ -223,26 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
         skillsObserver.observe(skillsSection);
     }
 
-    /* ── CV Download Toggle ── */
-    const dlTrigger = document.getElementById('dlTrigger');
-    const dlOptions = document.getElementById('dlOptions');
-
-    if (dlTrigger && dlOptions) {
-        dlTrigger.addEventListener('click', () => {
-            const isOpen = dlTrigger.classList.toggle('open');
-            dlOptions.classList.toggle('open');
-            dlTrigger.setAttribute('aria-expanded', String(isOpen));
-        });
-
-        document.addEventListener('click', e => {
-            if (!dlTrigger.contains(e.target) && !dlOptions.contains(e.target)) {
-                dlTrigger.classList.remove('open');
-                dlOptions.classList.remove('open');
-                dlTrigger.setAttribute('aria-expanded', 'false');
-            }
-        });
-    }
-
     /* ── Contact Form ── */
     const form = document.getElementById('contact-form');
 
